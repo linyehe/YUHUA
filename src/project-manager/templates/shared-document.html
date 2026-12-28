@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% from 'knowledge-body.html' import content as knowledge_content %}
+{% block title %}{{ document.title }}{% endblock %}
+{% block layout %}detail-layout{% endblock %}
+{% block content %}
+<a class="back" href="{{ url_for('pages.board', project_id=document.project_id, tab='knowledge', category=document.category_id) }}">‹ 返回共享知识库</a>
+<div class="detail-heading shared-heading">
+  <h1>{{ document.title }}</h1>
+  <div class="record-actions">
+    <a class="button" href="{{ url_for('pages.shared_document_history', document_id=document.id) }}">版本历史</a>
+    <a class="button primary" href="{{ url_for('pages.edit_shared_document', document_id=document.id) }}">编辑文档</a>
+  </div>
+</div>
+<p class="hint shared-meta">{{ document.category or '未分类' }} · 维护 {{ document.maintainer }} · 第 {{ document.version }} 版 · {{ document.editor }} 更新于 {{ (document.edited_at|replace('T',' '))[:16] }}</p>
+<article class="panel shared-body">{{ knowledge_content(document) }}</article>
+{% if results or tasks %}
+  <section class="panel attachments">
+    <h2>关联分目标与任务</h2>
+    <ul class="document-files">
+      {% for result in results %}<li><a href="{{ url_for('pages.key_result', objective_id=result.objective_id, result_id=result.id) }}">{{ result.objective }} › {{ result.title }}</a></li>{% endfor %}
+      {% for task in tasks %}<li><a href="{{ url_for('pages.task', task_id=task.id) }}">{{ task.title }}</a></li>{% endfor %}
+    </ul>
+  </section>
+{% endif %}
+<section class="panel attachments" id="files">
+  <h2>附件</h2>
+  {% if files %}<ul class="document-files">
+    {% for file in files %}<li><a href="{{ url_for('pages.download_shared_file', file_id=file.id) }}">{{ file.name }}</a><small class="hint">上传 {{ file.uploader }}</small></li>{% endfor %}
+  </ul>{% endif %}
+  <form class="upload-box stack" method="post" enctype="multipart/form-data" action="{{ url_for('pages.upload_shared_file', document_id=document.id) }}">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <label>选择附件<input type="file" name="document" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.md,.jpg,.jpeg,.png,.webp,.gif" required aria-describedby="shared-file-limit"></label>
+    <p id="shared-file-limit" class="hint">支持 PDF、Word、Excel、PowerPoint、Markdown（.md）和图片，单份最多 20 MB。</p>
+    <div><button class="button" type="submit">上传附件</button></div>
+  </form>
+</section>
+{% endblock %}

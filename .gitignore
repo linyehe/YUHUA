@@ -1,0 +1,9 @@
+.env
+.tmp/
+__pycache__/
+*.sqlite*
+*.log
+local/wordpress/wp-content/
+local/wordpress/backups/
+outputs/
+previews/

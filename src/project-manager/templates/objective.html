@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+{% block title %}{{ goal.title }}{% endblock %}
+{% block layout %}detail-layout{% endblock %}
+{% block content %}
+<a class="back" href="{{ url_for('pages.board', project_id=project.id, tab='okr') }}">‹ 返回 OKR</a>
+<div class="detail-heading okr-heading">
+  <div>
+    <h1>{{ goal.title }}</h1>
+    <p class="hint">截止 {{ goal.due_on }}{% if goal.reviewed_on %} · {{ goal.reviewed_on }} 已归档{% endif %}</p>
+  </div>
+  <div class="record-actions">
+    <span class="status {{ 'done' if results and met == results|length else 'doing' }}">{{ met }} / {{ results|length }} 项达标</span>
+    <a class="button danger" href="{{ url_for('pages.delete_record', kind='objective', record_id=goal.id) }}">删除总目标</a>
+  </div>
+</div>
+{% if not goal.reviewed_on %}
+  <details class="panel okr-edit" {% if action == 'details' %}open{% endif %}>
+    <summary>编辑目标</summary>
+    <form method="post" class="stack">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <input type="hidden" name="action" value="details">
+      <input type="hidden" name="version" value="{{ goal.version }}">
+      <label>目标<input name="title" value="{{ inputs.title }}" required maxlength="160"></label>
+      <label>截止日期<input type="date" name="due_on" value="{{ inputs.due_on }}" required min="2000-01-01" max="9999-12-31"></label>
+      <div><button class="button" type="submit">保存目标</button></div>
+    </form>
+  </details>
+{% endif %}
+<section class="okr-section" aria-labelledby="results-heading">
+  <div class="okr-section-heading">
+    <h2 id="results-heading">分目标</h2>
+    {% if not goal.reviewed_on %}<a class="button primary" href="{{ url_for('pages.key_result', objective_id=goal.id) }}">新增分目标</a>{% endif %}
+  </div>
+  {% if results %}
+    <ul class="okr-list">
+      {% for result in results %}
+        <li class="panel" id="result-{{ result.id }}">
+          <div class="okr-row">
+            <h3><a class="task-link" href="{{ url_for('pages.key_result', objective_id=goal.id, result_id=result.id) }}">{{ result.title }}</a></h3>
+            <div class="record-actions">
+              <span class="status {{ result.status }}">{{ result_status[result.status] }}</span>
+              <a class="button danger" href="{{ url_for('pages.delete_record', kind='result', record_id=result.id) }}" aria-label="删除分目标 {{ result.title }}">删除</a>
+            </div>
+          </div>
+          <p class="hint">{{ result.assignee }} · <time datetime="{{ result.due_on }}" {% if not goal.reviewed_on and result.status != 'done' and result.due_on < today %}class="overdue"{% endif %}>{{ result.due_on }}</time></p>
+          <dl class="okr-notes">
+            <dt>验收标准</dt><dd>{{ result.criteria }}</dd>
+            <dt>完成情况</dt><dd>{{ result.progress or '暂无文字记录' }}{% if result.images %}<small class="hint"> · {{ result.images }} 张截图</small>{% endif %}</dd>
+          </dl>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <div class="empty">暂无分目标。</div>
+  {% endif %}
+</section>
+<section class="okr-section panel" aria-labelledby="review-heading">
+  <h2 id="review-heading">复盘结果</h2>
+  {% if goal.reviewed_on %}
+    <dl class="okr-notes">
+      <dt>实际结果</dt><dd>{{ goal.review_outcome }}</dd>
+      <dt>差距和原因</dt><dd>{{ goal.review_gap }}</dd>
+      <dt>下一步</dt><dd>{{ goal.review_next }}</dd>
+    </dl>
+  {% else %}
+    <details class="okr-edit" {% if action == 'review' %}open{% endif %}>
+      <summary>填写复盘</summary>
+      <form method="post" class="stack">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        <input type="hidden" name="action" value="review">
+        <input type="hidden" name="version" value="{{ goal.version }}">
+        <label>实际结果<textarea name="review_outcome" rows="2" maxlength="2000" required>{{ inputs.review_outcome }}</textarea></label>
+        <label>差距和原因<textarea name="review_gap" rows="2" maxlength="2000" required>{{ inputs.review_gap }}</textarea></label>
+        <label>下一步<textarea name="review_next" rows="2" maxlength="2000" required>{{ inputs.review_next }}</textarea></label>
+        <div><button class="primary" type="submit">保存复盘并归档</button></div>
+      </form>
+    </details>
+  {% endif %}
+</section>
+{% endblock %}

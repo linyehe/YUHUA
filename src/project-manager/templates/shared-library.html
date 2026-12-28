@@ -1,0 +1,66 @@
+<div class="okr-section-heading">
+  <h2>共享知识库</h2>
+  <div class="record-actions">
+    <a class="button" href="{{ url_for('pages.new_shared_category', project_id=project.id, parent=selected_category) }}">{{ '新建子分类' if current_category else '新建分类' }}</a>
+    <a class="button primary" href="{{ url_for('pages.new_shared_document', project_id=project.id, category=selected_category) }}">新建文档</a>
+  </div>
+</div>
+<div class="knowledge-layout">
+  <nav class="panel knowledge-tree" aria-label="知识库目录">
+    <a href="{{ url_for('pages.board', project_id=project.id, tab='knowledge') }}" {% if not current_category %}aria-current="page"{% endif %}>全部文档</a>
+    <ul>
+      {% for category in category_roots recursive %}
+        {% set link = url_for('pages.board', project_id=project.id, tab='knowledge', category=category.id) %}
+        {% set active = selected_category == category.id %}
+        <li>
+          {% if category.children %}
+            <details {% if category.id in open_categories %}open{% endif %}>
+              <summary><a href="{{ link }}" {% if active %}aria-current="page"{% endif %}>{{ category.name }}</a></summary>
+              <ul>{{ loop(category.children) }}</ul>
+            </details>
+          {% else %}
+            <a class="knowledge-leaf" href="{{ link }}" {% if active %}aria-current="page"{% endif %}>{{ category.name }}</a>
+          {% endif %}
+        </li>
+      {% endfor %}
+    </ul>
+  </nav>
+  <div class="knowledge-content">
+    {% if current_category %}
+      <div class="knowledge-path">
+        <nav aria-label="当前分类路径">
+          <a href="{{ url_for('pages.board', project_id=project.id, tab='knowledge') }}">知识库</a>
+          {% for ancestor in current_category.ancestors %}
+            <span aria-hidden="true">›</span>
+            <a href="{{ url_for('pages.board', project_id=project.id, tab='knowledge', category=ancestor.id) }}">{{ ancestor.name }}</a>
+          {% endfor %}
+          <span aria-hidden="true">›</span>
+          <strong>{{ current_category.name }}</strong>
+        </nav>
+        <a class="button" href="{{ url_for('pages.edit_shared_category', project_id=project.id, category_id=current_category.id) }}">编辑分类</a>
+      </div>
+      {% if current_category.children %}
+        <ul class="knowledge-folders">
+          {% for child in current_category.children %}
+            <li><a class="button" href="{{ url_for('pages.board', project_id=project.id, tab='knowledge', category=child.id) }}">{{ child.name }} <span aria-hidden="true">›</span></a></li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+    {% endif %}
+    {% for category_id, name, documents in knowledge_groups %}
+      <section class="panel knowledge-group" aria-labelledby="category-{{ category_id or 'uncategorized' }}">
+        <h3 id="category-{{ category_id or 'uncategorized' }}">{{ '文档' if current_category else name }}</h3>
+        <ul>
+          {% for document in documents %}
+            <li>
+              <a class="task-link" href="{{ url_for('pages.show_shared_document', document_id=document.id) }}">{{ document.title }}</a>
+              <p class="hint">维护 {{ document.maintainer }} · 更新于 {{ (document.edited_at|replace('T',' '))[:16] }}</p>
+            </li>
+          {% endfor %}
+        </ul>
+      </section>
+    {% else %}
+      <div class="empty">{{ '此级分类暂无文档。' if current_category else '知识库暂无文档。' }}</div>
+    {% endfor %}
+  </div>
+</div>

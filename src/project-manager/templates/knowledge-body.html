@@ -1,0 +1,19 @@
+{% macro content(record, editing=false) -%}
+  {%- set parts = record | knowledge_body -%}
+  {%- if not editing and not (parts | join) -%}
+    暂无正文。
+  {%- else -%}
+    {%- for part in parts -%}
+      {%- if part is number -%}
+        {%- set src = url_for('pages.show_inline_image', image_id=part) -%}
+        {%- if editing -%}
+          <img class="knowledge-inline-image" src="{{ src }}" alt="正文图片" data-image-id="{{ part }}" contenteditable="false" draggable="false">
+        {%- else -%}
+          <a class="knowledge-image-link" href="{{ src }}" target="_blank" rel="noopener" aria-label="查看正文图片大图"><img class="knowledge-inline-image" src="{{ src }}" alt="正文图片" loading="lazy"></a>
+        {%- endif -%}
+      {%- else -%}
+        {{ part }}
+      {%- endif -%}
+    {%- endfor -%}
+  {%- endif -%}
+{%- endmacro %}

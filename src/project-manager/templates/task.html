@@ -1,0 +1,155 @@
+{% extends 'base.html' %}
+{% block title %}{{ (task.title or task.requirement) if task else '新建任务' }}{% endblock %}
+{% block layout %}detail-layout{% endblock %}
+{% block content %}
+{% if task and task.status == 'done' %}
+  <a class="back" href="{{ url_for('pages.board', project_id=project.id, scope='delivered') }}">‹ 返回已交付</a>
+{% endif %}
+{% if parent %}
+  <nav class="task-path" aria-label="任务层级">
+    <a class="back" href="{{ url_for('pages.objective', objective_id=parent.goal_id) }}">{{ parent.goal_title }}</a>
+    <span aria-hidden="true">›</span>
+    <a class="back" href="{{ url_for('pages.key_result', objective_id=parent.goal_id, result_id=parent.id, _anchor='tasks') }}">{{ parent.title }}</a>
+  </nav>
+{% elif not task or task.status != 'done' %}<a class="back" href="{{ url_for('pages.board', project_id=project.id) }}">‹ 返回项目</a>{% endif %}
+<div class="detail-heading"><h1>{{ (task.title or task.requirement) if task else '新建任务' }}</h1>
+  {% if task %}<div class="record-actions">
+    <span class="status {{ task.status }}">{{ statuses[task.status] }}</span>
+    <a class="button danger" href="{{ url_for('pages.delete_record', kind='task', record_id=task.id) }}">删除任务</a>
+  </div>{% endif %}
+</div>
+{% if task and not task.assignee_id and task.status != 'done' %}
+  <form class="panel task-controls" method="post" action="{{ url_for('pages.claim_task', task_id=task.id) }}">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <span>待认领</span><button class="primary" type="submit">认领任务</button>
+  </form>
+{% endif %}
+<form method="post" id="task-form" class="panel stack">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  {% if task %}<input type="hidden" name="version" value="{{ task.version }}">{% endif %}
+  <label>标题<input name="title" value="{{ draft.title }}" required maxlength="160"></label>
+  <label>具体需求<textarea name="requirement" rows="3" required maxlength="3000">{{ draft.requirement }}</textarea></label>
+  <label>怎么落地<textarea name="approach" rows="3" required maxlength="3000">{{ draft.approach }}</textarea></label>
+  <label>交付标准<textarea name="deliverable" rows="3" required maxlength="3000">{{ draft.deliverable }}</textarea></label>
+  <label>截止日期<input type="date" name="due_on" min="2000-01-01" max="9999-12-31" value="{{ draft.due_on }}" required></label>
+  {% if task %}
+    {% if task.status != 'done' and task.due_on < today %}<p class="overdue">已逾期</p>{% endif %}
+    <p>负责人 · {% for usr in users if usr.id == task.assignee_id %}{{ usr.display_name }}{% else %}待认领{% endfor %}</p>
+    <label>进度<select name="status">
+      {% for key, label in statuses.items() %}
+        <option value="{{ key }}" {% if key == draft.status %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select></label>
+    <label>实际交付<textarea id="task-delivery" name="delivery" rows="3" maxlength="3000" placeholder="填写链接或交付说明">{{ draft.delivery }}</textarea></label>
+    {% for link in draft.delivery|delivery_links %}<a class="delivery-link" href="{{ link }}" target="_blank" rel="noopener noreferrer">{{ link }}</a>{% endfor %}
+    {% if task.status in ('todo', 'doing') %}
+      <p class="hint">填写交付说明或上传附件后，点击「提交交付」。</p>
+    {% elif task.status == 'review' %}
+      <p class="hint">验收通过后，点击「确认交付」。</p>
+    {% endif %}
+  {% endif %}
+  {% if task and task.status != 'done' %}
+    <div class="record-actions">
+      <button class="button" type="submit">保存</button>
+      {% if task.status == 'review' %}
+        <button class="primary" type="submit" name="delivery_action" value="confirm">确认交付</button>
+      {% else %}
+        <button class="primary" type="submit" name="delivery_action" value="submit">提交交付</button>
+      {% endif %}
+    </div>
+  {% else %}
+    <div><button class="primary" type="submit">{{ '保存' if task else '创建任务' }}</button></div>
+  {% endif %}
+</form>
+{% if task %}
+{% if task.status == 'done' or comments %}
+  <section class="panel attachments" id="comments" aria-labelledby="comments-title">
+    <div class="detail-heading comment-heading">
+      <h2 id="comments-title">交付评论</h2>
+      <a href="#task-delivery">修改交付</a>
+    </div>
+    {% if comments %}
+      <ol class="task-comments">
+        {% for comment in comments %}<li>
+          <div class="comment-meta"><strong>{{ comment.author }}</strong><time datetime="{{ comment.created_at }}">{{ (comment.created_at | replace('T', ' '))[:16] }}</time></div>
+          <p>{{ comment.body }}</p>
+        </li>{% endfor %}
+      </ol>
+    {% else %}<p class="hint">暂无评论。</p>{% endif %}
+    {% if task.status == 'done' %}
+      <form class="stack comment-form" method="post" action="{{ url_for('pages.add_task_comment', task_id=task.id) }}">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        <label>评论<textarea name="body" rows="3" required maxlength="2000" placeholder="写下改进建议或回复"></textarea></label>
+        <div><button class="button" type="submit">发表评论</button></div>
+      </form>
+    {% endif %}
+  </section>
+{% endif %}
+{% include 'shared-links.html' %}
+{% if task.status != 'done' or not parent %}
+  <details class="panel attachments okr-edit">
+    <summary>任务管理</summary>
+    {% if task.status != 'done' %}
+      <form class="stack" method="post" action="{{ url_for('pages.assign_task', task_id=task.id) }}">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        <input type="hidden" name="version" value="{{ task.version }}">
+        <label>改派负责人<select name="assignee_id"><option value="">放回待认领</option>
+          {% for usr in users %}<option value="{{ usr.id }}" {% if usr.id == task.assignee_id %}selected{% endif %}>{{ usr.display_name }}</option>{% endfor %}
+        </select></label>
+        <div><button class="button" type="submit">更新负责人</button></div>
+      </form>
+    {% endif %}
+    {% if not parent %}
+      {% if choices %}
+      <form class="stack" method="post" action="{{ url_for('pages.link_task', task_id=task.id) }}">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        <input type="hidden" name="version" value="{{ task.version }}">
+        <label>归属分目标<select name="result_id" required><option value="">选择分目标</option>
+          {% for choice in choices %}<option value="{{ choice.id }}">{{ choice.goal_title }} › {{ choice.title }}</option>{% endfor %}
+        </select></label>
+        <div><button class="button" type="submit">保存归属</button></div>
+      </form>
+      {% else %}<p class="hint">这个项目暂无可用分目标。</p>{% endif %}
+    {% endif %}
+  </details>
+{% endif %}
+<section class="panel attachments" id="documents">
+  <h2>文档</h2>
+  {% if documents %}
+    <ul class="document-files">
+      {% for document in documents %}
+        <li><a class="delivery-link" href="{{ url_for('pages.download_document', document_id=document.id) }}">{{ document.name }}</a><small class="hint">上传 {{ document.uploader }}</small></li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+    <form class="upload-box stack" method="post" enctype="multipart/form-data" action="{{ url_for('pages.upload_document', task_id=task.id) }}">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <label>选择文档<input type="file" name="document" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.md" required aria-describedby="document-hint"></label>
+      <p class="hint" id="document-hint">支持 PDF、Word、Excel、PowerPoint 和 Markdown（.md），每份最多 20 MB。</p>
+      <div><button class="button" type="submit">上传文档</button></div>
+    </form>
+</section>
+<section class="panel attachments" id="images">
+  <h2>图片</h2>
+  {% if attachments %}
+    <ul class="image-grid">
+      {% for attachment in attachments %}
+      <li><a href="{{ url_for('pages.image', image_id=attachment.id) }}" target="_blank" rel="noopener">
+        <img src="{{ url_for('pages.image', image_id=attachment.id) }}" loading="lazy" alt="{{ attachment.name }}">
+        <span>{{ kinds[attachment.kind] }} · {{ attachment.name }}</span>
+      </a></li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+    <form class="upload-box stack" method="post" enctype="multipart/form-data" action="{{ url_for('pages.upload_image', task_id=task.id) }}">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <div class="fields">
+        <label>选择图片<input type="file" name="image" multiple accept="image/jpeg,image/png,image/webp,image/gif" required aria-describedby="image-hint"></label>
+        <label>用途<select name="kind"><option value="reference">参考图</option><option value="delivery">交付图</option></select></label>
+      </div>
+      <p class="hint" id="image-hint">可多选 JPG、PNG、WebP 或 GIF。每张最多 10 MB，每批合计最多 20 MB，累计最多 24 张。</p>
+      <div><button class="button" type="submit">上传图片</button></div>
+    </form>
+</section>
+{% endif %}
+{% endblock %}

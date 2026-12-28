@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+{% block title %}{{ project.name }}{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <h1>{{ project.name }}</h1>
+  {% if tab == 'okr' %}<a class="button primary" href="{{ url_for('pages.new_objective', project_id=project.id) }}">新建目标</a>{% endif %}
+</div>
+<nav class="board-nav" aria-label="项目导航">
+  <div class="tabs">
+    <a href="{{ url_for('pages.board', project_id=project.id) }}" {% if tab == 'tasks' %}aria-current="page"{% endif %}>任务</a>
+    <a href="{{ url_for('pages.board', project_id=project.id, tab='ideas') }}" {% if tab == 'ideas' %}aria-current="page"{% endif %}>想法</a>
+    <a href="{{ url_for('pages.board', project_id=project.id, tab='okr') }}" {% if tab == 'okr' %}aria-current="page"{% endif %}>OKR</a>
+    <a href="{{ url_for('pages.board', project_id=project.id, tab='documents') }}" {% if tab == 'documents' %}aria-current="page"{% endif %}>文档</a>
+    <a href="{{ url_for('pages.board', project_id=project.id, tab='knowledge') }}" {% if tab == 'knowledge' %}aria-current="page"{% endif %}>共享知识库</a>
+  </div>
+    <details class="projects-menu">
+      <summary>项目</summary>
+      <div class="project-links">
+        {% for item in projects %}<a href="{{ url_for('pages.board', project_id=item.id) }}" {% if item.id == project.id %}aria-current="page"{% endif %}>{{ item.name }}</a>{% endfor %}
+        <a href="{{ url_for('pages.new_project') }}">＋ 新建项目</a>
+      </div>
+    </details>
+</nav>
+{% if tab == 'tasks' %}
+  {% if scope == 'mine' %}
+    <section class="panel project-workflow" aria-labelledby="project-workflow-title">
+      <h2 id="project-workflow-title">项目流程</h2>
+      <ol class="workflow-steps" role="list">
+        <li><h3>目标</h3><p>在 OKR 写清本期要达到的结果，定一个截止日期。</p><span class="workflow-arrow" aria-hidden="true"></span></li>
+        <li><h3>分目标</h3><p>把总目标拆成可验收的结果，为每项写明达标标准、负责人和截止日期。</p><span class="workflow-arrow" aria-hidden="true"></span></li>
+        <li><h3>具体任务</h3><p>在分目标下新建任务，写清具体需求、落地做法、交付标准和期限。</p><span class="workflow-arrow" aria-hidden="true"></span></li>
+        <li><h3>认领</h3><p>打开「待认领」里的任务，点「认领任务」，之后在「我的需求」里跟进。</p><span class="workflow-arrow" aria-hidden="true"></span></li>
+        <li><h3>交付</h3><p>填写交付说明或上传附件，点击「提交交付」。团队成员验收通过后点击「确认交付」。</p></li>
+      </ol>
+    </section>
+  {% endif %}
+  {% include 'task-list.html' %}
+{% elif tab == 'ideas' %}
+  <form class="panel idea-form" method="post" action="{{ url_for('pages.add_idea', project_id=project.id) }}">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <label>新想法<textarea name="body" rows="2" required maxlength="600"></textarea></label>
+    <button class="primary" type="submit">记录想法</button>
+  </form>
+  {% if ideas %}
+    <ul class="idea-list">
+    {% for idea in ideas %}
+      <li><div><p>{{ idea.body }}</p><small class="hint">{{ idea.display_name }}</small></div>
+        {% if idea.task_id %}<a class="button" href="{{ url_for('pages.task', task_id=idea.task_id) }}">查看任务</a>
+        {% else %}<a class="button" href="{{ url_for('pages.idea_task_choice', project_id=project.id, idea_id=idea.id) }}">转为任务</a>{% endif %}
+      </li>
+    {% endfor %}
+    </ul>
+  {% endif %}
+{% elif tab == 'documents' %}
+  {% include 'documents.html' %}
+{% elif tab == 'knowledge' %}
+  {% include 'shared-library.html' %}
+{% else %}
+  {% if objectives %}
+    <ul class="okr-list">
+    {% for goal in objectives %}
+      <li class="panel okr-row">
+        <div>
+          <h2><a class="task-link" href="{{ url_for('pages.objective', objective_id=goal.id) }}">{{ goal.title }}</a></h2>
+          <p class="hint">{% if goal.reviewed_on %}复盘归档于 {{ goal.reviewed_on }}{% else %}截止 {{ goal.due_on }}{% endif %}</p>
+        </div>
+        <div class="record-actions">
+          <span class="status {{ 'done' if goal.total and goal.met == goal.total else 'doing' }}">{{ goal.met }} / {{ goal.total }} 项达标</span>
+          <a class="button danger" href="{{ url_for('pages.delete_record', kind='objective', record_id=goal.id) }}" aria-label="删除总目标 {{ goal.title }}">删除</a>
+        </div>
+      </li>
+    {% endfor %}
+    </ul>
+  {% else %}
+    <div class="empty">暂无目标。点击「新建目标」开始。</div>
+  {% endif %}
+{% endif %}
+{% endblock %}

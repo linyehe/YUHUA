@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% block title %}为想法选择分目标{% endblock %}
+{% block layout %}detail-layout{% endblock %}
+{% block content %}
+<a class="back" href="{{ url_for('pages.board', project_id=project.id, tab='ideas') }}">‹ 返回想法</a>
+<h1>为想法选择分目标</h1>
+<p class="panel">{{ idea.body }}</p>
+{% if results %}
+  <ul class="idea-list">
+    {% for result in results %}
+      <li><a class="task-link" href="{{ url_for('pages.key_result', objective_id=result.goal_id, result_id=result.id, idea=idea.id, _anchor='tasks') }}">{{ result.goal_title }} › {{ result.title }}</a></li>
+    {% endfor %}
+  </ul>
+{% else %}
+  <div class="empty">当前暂无可用的分目标。<a href="{{ url_for('pages.board', project_id=project.id, tab='okr') }}">打开 OKR</a></div>
+{% endif %}
+{% endblock %}

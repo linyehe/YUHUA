@@ -1,0 +1,32 @@
+<nav class="list-filters" aria-label="任务筛选">
+  {% for key, label in [('mine','我的需求'),('unclaimed','待认领'),('all','全部')] %}
+    <a href="{{ url_for('pages.board', project_id=project.id, scope=key) }}" {% if scope == key %}aria-current="page"{% endif %}>{{ label }}</a>
+  {% endfor %}
+  {% if pending_links %}
+    <a href="{{ url_for('pages.board', project_id=project.id, scope='unlinked') }}" {% if scope == 'unlinked' %}aria-current="page"{% endif %}>待归属（{{ pending_links }}）</a>
+  {% endif %}
+  <a href="{{ url_for('pages.board', project_id=project.id, scope='delivered') }}" {% if scope == 'delivered' %}aria-current="page"{% endif %}>已交付</a>
+</nav>
+{% if tasks %}
+  <div class="table-frame">
+    <table class="task-table" aria-label="任务列表">
+      <thead><tr><th scope="col">标题</th><th scope="col">负责人</th></tr></thead>
+      <tbody>
+        {% for task in tasks %}
+          <tr>
+            <td data-label="标题"><div class="task-row-actions">
+              <a class="task-link" href="{{ url_for('pages.task', task_id=task.id) }}">{{ task.title }}</a>
+              <div class="record-actions">
+                {% if scope == 'delivered' %}<a class="button" href="{{ url_for('pages.task', task_id=task.id, _anchor='comments') }}" aria-label="评论 {{ task.title }}">评论</a>{% endif %}
+                <a class="button danger" href="{{ url_for('pages.delete_record', kind='task', record_id=task.id) }}" aria-label="删除任务 {{ task.title }}">删除</a>
+              </div>
+            </div></td>
+            <td data-label="负责人">{{ task.assignee or '待认领' }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <div class="empty">{% if scope == 'mine' %}暂无分配给你的任务。{% elif scope == 'unclaimed' %}暂无待认领任务。{% elif scope == 'delivered' %}暂无已交付任务。{% else %}暂无任务。{% endif %}</div>
+{% endif %}

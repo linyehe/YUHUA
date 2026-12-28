@@ -1,0 +1,8 @@
+{% if shared_links %}
+  <section class="panel attachments">
+    <h2>关联知识库文档</h2>
+    <ul class="document-files">
+      {% for document in shared_links %}<li><a href="{{ url_for('pages.show_shared_document', document_id=document.id) }}">{{ document.title }}</a></li>{% endfor %}
+    </ul>
+  </section>
+{% endif %}

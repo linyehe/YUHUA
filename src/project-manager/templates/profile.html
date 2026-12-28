@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% block title %}修改姓名{% endblock %}
+{% block layout %}detail-layout{% endblock %}
+{% block content %}
+<a class="back" href="{{ url_for('pages.index') }}">‹ 返回项目</a>
+<h1>修改姓名</h1>
+<form method="post" class="panel stack">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <label>显示姓名<input name="display_name" autocomplete="name" value="{{ name }}" maxlength="24" required aria-describedby="display-name-hint"></label>
+  <p class="hint" id="display-name-hint">这个姓名用于登录，也会显示在页面右上角和任务的「负责人」栏。</p>
+  <div><button class="primary" type="submit">保存姓名</button></div>
+</form>
+{% endblock %}

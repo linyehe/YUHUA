@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block title %}{{ '编辑分类' if category else '新建分类' }}{% endblock %}
+{% block layout %}detail-layout{% endblock %}
+{% block content %}
+<a class="back" href="{{ url_for('pages.board', project_id=project.id, tab='knowledge', category=category.id if category else parent_id) }}">‹ 返回共享知识库</a>
+<h1>{{ '编辑分类' if category else '新建分类' }}</h1>
+<form class="panel stack" method="post">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <label>分类名称<input name="name" value="{{ name }}" required maxlength="36"></label>
+  <label>上级分类<select name="parent_id">
+    <option value="">一级分类</option>
+    {% for parent in parents %}<option value="{{ parent.id }}" {% if parent.id == parent_id %}selected{% endif %}>{{ parent.path }}</option>{% endfor %}
+  </select></label>
+  <div><button class="primary" type="submit">{{ '保存分类' if category else '创建分类' }}</button></div>
+</form>
+{% endblock %}

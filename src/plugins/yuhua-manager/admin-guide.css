@@ -1,0 +1,10 @@
+.yh-guide{max-width:1120px;background:#fff;border:1px solid #d9e4e1;border-radius:12px;padding:24px 30px;color:#263c39;font-size:14px;line-height:1.8;overflow-wrap:anywhere}
+.yh-guide h2{font-size:20px;line-height:1.5;margin:32px 0 14px;padding-top:12px;border-top:1px solid #e6ece9;scroll-margin-top:50px}
+.yh-guide p{font-size:14px;line-height:1.8}.yh-guide ul{list-style:disc;padding-left:22px}.yh-guide ol{padding-left:24px}.yh-guide li{margin:6px 0}
+.yh-guide table{width:100%;border-collapse:collapse;margin:14px 0 22px;background:#fff}
+.yh-guide th,.yh-guide td{text-align:left;vertical-align:top;border:1px solid #d9e4e1;padding:10px 12px;font-size:14px;line-height:1.7}
+.yh-guide th{background:#eef5f2;color:#174e46;font-weight:600}.yh-guide td:first-child{width:25%}.yh-guide td p{margin:0}
+.yh-guide code{font-size:13px;white-space:normal}.yh-guide a{color:#12665f}.yh-guide a:focus-visible{outline:2px solid #12665f;outline-offset:3px}
+.yh-guide-nav{display:flex;flex-wrap:wrap;gap:8px 16px;padding:14px 16px;background:#f3f7f5;border-radius:8px}
+.yh-guide-nav a{display:inline-block;text-decoration:underline;text-underline-offset:3px}
+@media(max-width:782px){.yh-guide{padding:14px}.yh-guide th,.yh-guide td{padding:8px;font-size:13px}.yh-guide-nav{gap:8px 12px}.yh-guide td:first-child{width:30%}}

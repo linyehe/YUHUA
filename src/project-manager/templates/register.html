@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% block title %}注册项目账号{% endblock %}
+{% block layout %}access-layout{% endblock %}
+{% block content %}
+<section class="panel access-panel">
+  <h1>注册项目账号</h1>
+  <form method="post" class="stack">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <label>邀请码<input name="invite_code" type="password" inputmode="numeric" pattern="[0-9]{8}" maxlength="8" required autocomplete="off"></label>
+    <label>姓名<input name="display_name" value="{{ name }}" autocomplete="username" maxlength="24" required></label>
+    <label>密码<input name="password" type="password" autocomplete="new-password" minlength="8" maxlength="128" required aria-describedby="register-password-hint"></label>
+    <p id="register-password-hint" class="hint">密码至少 8 个字符。</p>
+    <button class="primary" type="submit">注册并登录</button>
+  </form>
+  <p><a href="{{ url_for('pages.login') }}">返回登录</a></p>
+</section>
+{% endblock %}

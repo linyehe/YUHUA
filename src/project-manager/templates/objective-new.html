@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% block title %}新建目标{% endblock %}
+{% block layout %}detail-layout{% endblock %}
+{% block content %}
+<a class="back" href="{{ url_for('pages.board', project_id=project.id, tab='okr') }}">‹ 返回 OKR</a>
+<h1>新建目标</h1>
+<form method="post" class="panel stack">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <label>目标<input name="title" value="{{ title }}" required maxlength="160"></label>
+  <label>截止日期<input type="date" name="due_on" value="{{ due_on }}" required min="2000-01-01" max="9999-12-31"></label>
+  <div><button class="primary" type="submit">创建目标</button></div>
+</form>
+{% endblock %}

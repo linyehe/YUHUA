@@ -1,0 +1,69 @@
+.yh-heading-main{display:flex;align-items:center;gap:clamp(20px,5vw,68px);flex-wrap:wrap}
+.yh-acq-nav{position:sticky;top:32px;z-index:2;background:#102e29;border-radius:10px;padding:8px;margin:0 0 20px}
+#yh-lead-row{scroll-margin-top:100px}
+.yh-acq-nav ol,.yh-acq-pipeline{display:flex;align-items:center;gap:6px;margin:0;padding:0;list-style:none}
+.yh-acq-nav li,.yh-acq-pipeline li{display:flex;align-items:center;gap:6px;flex:1;margin:0;min-width:0}
+.yh-acq-nav li+li::before,.yh-acq-pipeline li+li::before{content:"→";color:#8db8a9}
+.yh-acq-nav a{display:block;text-align:center;text-decoration:none;color:#e9f7f2;padding:9px 4px;flex:1;border-radius:6px;font-weight:650}
+.yh-acq-nav a:hover,.yh-acq-nav a[aria-current=step]{background:#255247;color:white}
+.yh-acq-nav a:focus-visible{outline:2px solid #bde6d6;outline-offset:1px}
+.yh-acq-nav~.yh-card{margin:0 0 18px}
+.yh-acq-heading{display:flex;gap:14px;align-items:baseline;flex-wrap:wrap}
+.yh-acq-heading summary{cursor:pointer;color:#12665f;font-weight:650}
+.yh-acq-heading dl strong{display:inline;font-size:inherit}
+.yh-acq-table{overflow-x:auto;margin:12px 0}
+.yh-acq-table table{min-width:540px}
+.yh-acq-pipeline{padding:10px;margin:12px 0;background:#f0f6f3;border-radius:8px}
+.yh-acq-pipeline li{justify-content:center;color:#3a6157;padding:5px 2px}
+.yh-acq-pipeline li[aria-current=step]{background:#d3eee1;color:#123c32;border-radius:6px;font-weight:700}
+.yh-acq-events{margin-left:22px}
+.yh-acq-events li p{overflow-wrap:anywhere}
+.yh-acq-nav~.yh-card form{margin-bottom:12px}
+@media(max-width:650px){.yh-acq-nav a,.yh-acq-pipeline li{font-size:12px}.yh-acq-nav ol,.yh-acq-nav li{gap:3px}}
+@media(max-width:782px){.yh-acq-nav{top:46px}}
+@media(max-width:600px){.yh-acq-nav{top:0}}
+
+.yh-acq-nav {overflow-x:auto}
+.yh-acq-nav ol {min-width:620px}
+.yh-acq-nav ~ .yh-card :is(input[type=text],input[type=email],input[type=url],input:not([type]),select,textarea) {
+    border:1px solid #bbcfc9;
+    border-radius:10px;
+    min-height:46px;
+    padding:8px 14px;
+    background-color:white;
+}
+.yh-acq-nav ~ .yh-card :is(input,textarea,select):focus {outline:2px solid #10695e;outline-offset:2px}
+.yh-flow .yh-acq-nav {position:static;margin:24px 0 0}
+
+.yh-search-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:18px}
+.yh-search-grid input,.yh-card input.large-text{display:block;width:100%;margin-top:8px}
+.yh-card .button.yh-search-start{display:block;width:min(100%,360px);margin:24px auto 0;min-height:54px;font-size:20px}
+#yh-search-dialog{width:min(420px,85vw);padding:32px;border:0;border-radius:16px;text-align:center}
+#yh-search-dialog::backdrop{background:#082e2866}
+#yh-search-dialog progress{width:100%;accent-color:#10695e}
+
+.yh-acq-nav ~ .yh-card input:not([type]),.yh-acq-nav ~ .yh-card textarea,.yh-acq-nav ~ .yh-card select {
+    box-sizing:border-box;
+    max-width:100%;
+}
+.yh-card .yh-search-grid label {min-width:0}
+.yh-card button.yh-search-start.button-primary {color:#fff;border:none;background:#09665d;border-radius:10px;cursor:pointer}
+.yh-card button.yh-search-start.button-primary:hover{background:#064f47}
+.yh-card button.yh-search-start.button-primary:disabled{opacity:.6}
+.yh-acq-table{overflow:auto;max-width:100%}
+#yh-members table {min-width:1080px;table-layout:auto}
+#yh-members th,#yh-members td {padding:12px 10px;vertical-align:middle;text-align:left}
+#yh-members th {white-space:nowrap;background:#ecf5f2}
+#yh-members td:nth-child(5) {min-width:145px;max-width:220px;overflow-wrap:anywhere}
+#yh-members td:nth-child(2){min-width:135px}
+#yh-members td:first-child,#yh-members th:first-child{position:sticky;left:0;background:#fff;z-index:1}
+#yh-members td:nth-child(2),#yh-members th:nth-child(2){position:sticky;left:42px;background:#fff;z-index:1}
+.yh-card dialog {border:0;border-radius:14px;padding:26px;max-width:min(85vw,680px);max-height:80vh;overflow:auto}
+.yh-card dialog::backdrop{background:#0b30296b}
+.yh-card article {border-top:1px solid #dee8e4;padding:14px 0}
+.yh-card article summary {color:#126c61;cursor:pointer}
+.yh-card article textarea {min-height:220px}
+.yh-card a.button,.yh-card button.button {cursor:pointer}
+.yh-acq-nav ~ .yh-card .large-text {width:100%;box-sizing:border-box}
+
+#yh-members dialog[id^="yh-evidence-"] {margin:0 0 0 auto;height:100dvh;width:min(490px,85vw);border-radius:15px 0 0 15px;overflow-wrap:anywhere}

@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+{% from 'knowledge-body.html' import content as knowledge_content %}
+{% block title %}{{ '编辑文档' if document else '新建文档' }}{% endblock %}
+{% block layout %}detail-layout{% endblock %}
+{% block content %}
+<a class="back" href="{{ url_for('pages.show_shared_document', document_id=document.id) if document else url_for('pages.board', project_id=project.id, tab='knowledge', category=draft.category_id) }}">‹ {{ '返回文档' if document else '返回共享知识库' }}</a>
+<h1>{{ '编辑文档' if document else '新建文档' }}</h1>
+{% if conflict %}
+  <div class="notice" role="status">已有其他编辑提交了第 {{ document.version }} 版。你的草稿还在下方。请对照最新版合并后再保存。</div>
+  <details class="panel okr-edit" open>
+    <summary>查看最新正文</summary>
+    <div class="shared-body">{{ knowledge_content(document) }}</div>
+    <p><a href="{{ url_for('pages.show_shared_document', document_id=document.id) }}" target="_blank" rel="noopener">在新标签页查看最新版及关联</a></p>
+  </details>
+{% endif %}
+<form class="panel stack{% if conflict %} attachments{% endif %}" method="post" enctype="multipart/form-data">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <input type="hidden" name="version" value="{{ draft.version }}">
+  <label>文档标题<input name="title" value="{{ draft.title }}" maxlength="120" required></label>
+  <div class="fields">
+    <label>分类<select name="category_id"><option value="">未分类</option>
+      {% for category in categories %}<option value="{{ category.id }}" {% if category.id == draft.category_id %}selected{% endif %}>{{ category.path }}</option>{% endfor %}
+    </select></label>
+    <label>维护人<select name="maintainer_id" required>
+      {% for account in accounts %}<option value="{{ account.id }}" {% if account.id == draft.maintainer_id %}selected{% endif %}>{{ account.display_name }}</option>{% endfor %}
+    </select></label>
+  </div>
+  <label id="knowledge-fallback">正文<textarea name="body" rows="14" maxlength="{{ body_limit }}" placeholder="写下要共享的内容">{{ draft.body }}</textarea></label>
+  <input type="hidden" name="body_parts" value="">
+  <div class="knowledge-compose" data-upload-url="{{ url_for('pages.upload_inline_image', project_id=project.id) }}" hidden>
+    <div class="knowledge-toolbar">
+      <span id="knowledge-editor-label">正文</span>
+      <button class="button" id="knowledge-insert-image" type="button">插入图片</button>
+      <input id="knowledge-image-picker" type="file" accept=".jpg,.jpeg,.png,.webp,.gif" multiple hidden>
+    </div>
+    <div id="knowledge-editor" class="shared-body knowledge-editor" contenteditable="true" role="textbox" aria-multiline="true"
+         aria-labelledby="knowledge-editor-label" aria-describedby="knowledge-editor-help">{{ knowledge_content(draft, editing=true) }}</div>
+    <p id="knowledge-editor-help" class="hint">可粘贴截图、拖入图片或点击上传。每张图片最多 10 MB。</p>
+    <p id="knowledge-editor-status" class="hint" role="status" hidden></p>
+  </div>
+  <details class="okr-edit" {% if wanted_results or wanted_tasks %}open{% endif %}>
+    <summary>关联分目标或任务</summary>
+    <div class="shared-options">
+      {% if results %}<fieldset><legend>分目标</legend>
+        {% for result in results %}<label><input type="checkbox" name="result_id" value="{{ result.id }}" {% if result.id in wanted_results %}checked{% endif %}>{{ result.objective }} › {{ result.title }}</label>{% endfor %}
+      </fieldset>{% endif %}
+      {% if tasks %}<fieldset><legend>任务</legend>
+        {% for task in tasks %}<label><input type="checkbox" name="task_id" value="{{ task.id }}" {% if task.id in wanted_tasks %}checked{% endif %}>{{ task.title }}</label>{% endfor %}
+      </fieldset>{% endif %}
+      {% if not results and not tasks %}<p class="hint">这个项目暂无可关联的分目标或任务。</p>{% endif %}
+    </div>
+  </details>
+  <div><button class="primary" type="submit">{{ '合并后保存' if conflict else '保存文档' }}</button></div>
+</form>
+<script src="{{ url_for('static', filename='knowledge-editor.js') }}" defer></script>
+{% endblock %}

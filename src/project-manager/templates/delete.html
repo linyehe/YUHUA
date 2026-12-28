@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block title %}删除{{ label }}{% endblock %}
+{% block layout %}detail-layout{% endblock %}
+{% block content %}
+<a class="back" href="{{ cancel_url }}">‹ 返回{{ label }}</a>
+<h1>删除{{ label }}</h1>
+<form method="post" class="panel stack">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <input type="hidden" name="version" value="{{ record.version }}">
+  <input type="hidden" name="subgoals" value="{{ subgoals }}">
+  <input type="hidden" name="tasks" value="{{ tasks }}">
+  <p>确定删除「{{ record.title }}」？{% if subgoals or tasks %}其下的{% if subgoals %} {{ subgoals }} 个分目标{% endif %}{% if subgoals and tasks %}和{% endif %}{% if tasks %} {{ tasks }} 个任务{% endif %}也会移出项目。{% endif %}</p>
+  <label>删除密码<input name="password" type="password" maxlength="128" autocomplete="off" required></label>
+  <div class="record-actions"><a class="button" href="{{ cancel_url }}">取消</a><button class="button danger" type="submit">确认删除</button></div>
+</form>
+{% endblock %}

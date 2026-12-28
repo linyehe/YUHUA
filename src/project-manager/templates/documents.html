@@ -1,0 +1,30 @@
+<nav class="list-filters" aria-label="按负责人筛选文档">
+  <a href="{{ url_for('pages.board', project_id=project.id, tab='documents', view='attachments') }}" {% if not owner_filter %}aria-current="page"{% endif %}>全部负责人</a>
+  {% for owner in owners %}
+    <a href="{{ url_for('pages.board', project_id=project.id, tab='documents', view='attachments', owner=owner.id) }}" {% if owner_filter == owner.id|string %}aria-current="page"{% endif %}>{{ owner.display_name }}</a>
+  {% endfor %}
+  <a href="{{ url_for('pages.board', project_id=project.id, tab='documents', view='attachments', owner='unclaimed') }}" {% if owner_filter == 'unclaimed' %}aria-current="page"{% endif %}>待认领</a>
+</nav>
+{% for goal_id, goal_title, results in document_groups %}
+  <details class="panel document-tree" open>
+    <summary>{{ goal_title or '待归属任务' }}</summary>
+    {% for result_id, result_title, tasks in results %}
+      <div class="document-branch">
+        {% if result_id %}<h2><a class="task-link" href="{{ url_for('pages.key_result', objective_id=goal_id, result_id=result_id) }}">{{ result_title }}</a></h2>{% endif %}
+        {% for task_id, task_title, files in tasks %}
+          <div class="document-branch">
+            <h3><a class="task-link" href="{{ url_for('pages.task', task_id=task_id) }}">{{ task_title }}</a></h3>
+            <ul class="document-files">
+              {% for file in files %}
+                <li><a class="delivery-link" href="{{ url_for('pages.download_document', document_id=file.id) }}">{{ file.name }}</a>
+                <small class="hint">负责人 {{ file.assignee or '待认领' }} · 上传 {{ file.uploader }}</small></li>
+              {% endfor %}
+            </ul>
+          </div>
+        {% endfor %}
+      </div>
+    {% endfor %}
+  </details>
+{% else %}
+  <div class="empty">{% if owner_filter %}当前筛选下暂无文档。{% else %}暂无文档。可以在任务详情上传。{% endif %}</div>
+{% endfor %}
